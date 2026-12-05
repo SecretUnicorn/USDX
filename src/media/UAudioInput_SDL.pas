@@ -166,6 +166,12 @@ begin
     if (SDL_GetAudioDeviceSpec(i, 1, @preferred) <> 0) then
       preferred.channels := 0;
 
+    // SDL has no channel layout above eight and refuses to open the device at
+    // all above it. A FLOW 8 reports ten - its eight inputs plus the main mix -
+    // and the eight that matter are the first ones.
+    if (preferred.channels > 8) then
+      preferred.channels := 8;
+
     FillChar(spec, SizeOf(spec), 0);
     with spec do
     begin

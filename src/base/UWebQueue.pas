@@ -316,6 +316,19 @@ var
   SettingsCursor:  integer = 0;
   SettingsRelayWas: UTF8String = ''; // relay address when the panel was opened
 
+{* Reads an id back from a file. The ids are 32 bit hashes, so every second
+   one is larger than a signed integer can hold, and StrToIntDef ends the game
+   with a range check error over it. 0 means "no id". *}
+function TextToID(const Text: UTF8String): cardinal;
+var
+  Value: int64;
+begin
+  Value := StrToInt64Def(Trim(Text), 0);
+  if (Value < 0) or (Value > High(cardinal)) then
+    Value := 0;
+  Result := cardinal(Value);
+end;
+
 function WebQueueSongID(const Path: UTF8String): cardinal;
 var
   I: integer;
@@ -826,7 +839,7 @@ begin
 
       Len := Length(Result);
       SetLength(Result, Len + 1);
-      Result[Len].ID       := StrToIntDef(Fields[0], 0);
+      Result[Len].ID       := TextToID(Fields[0]);
       Result[Len].Name     := Fields[1];
       Result[Len].HasPhoto := RosterPhoto(Result[Len].ID) <> '';
     end;
@@ -2036,7 +2049,7 @@ begin
         SetLength(Entries, Len + 1);
         Entries[Len].EntryID := NextEntryID;
         Inc(NextEntryID);
-        Entries[Len].SongID := StrToIntDef(Fields[0], 0);
+        Entries[Len].SongID := TextToID(Fields[0]);
         Entries[Len].Short  := Fields[1] = '1';
         Entries[Len].Singer := Fields[2];
         Entries[Len].Artist := Fields[3];
