@@ -270,6 +270,13 @@ function SDL_GetNumAudioDevices(iscapture: Integer): Integer cdecl; external SDL
 function SDL_GetAudioDeviceName(index: Integer; iscapture: Integer): PAnsiChar cdecl; external SDL_LibName {$IFDEF DELPHI} {$IFDEF MACOS} name '_SDL_GetAudioDeviceName' {$ENDIF} {$ENDIF};
 
   {**
+   *  Get the preferred format of a specific audio device, as the driver
+   *  reports it. Fields that the driver does not know are left at zero.
+   *  Returns 0 on success. Since SDL 2.0.16.
+   *}
+function SDL_GetAudioDeviceSpec(index: Integer; iscapture: Integer; spec: PSDL_AudioSpec): Integer cdecl; external SDL_LibName {$IFDEF DELPHI} {$IFDEF MACOS} name '_SDL_GetAudioDeviceSpec' {$ENDIF} {$ENDIF};
+
+  {**
    *  Open a specific audio device. Passing in a device name of NULL requests
    *  the most reasonable default (and is equivalent to calling SDL_OpenAudio()).
    *

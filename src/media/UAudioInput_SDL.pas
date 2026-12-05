@@ -129,6 +129,7 @@ var
   name:         PChar;
   device:       TSDLInputDevice;
   spec:         TSDL_AudioSpec;
+  preferred:    TSDL_AudioSpec;
   dev:          TSDL_AudioDeviceID;
   deviceName:   UTF8String;
 begin
@@ -157,16 +158,31 @@ begin
     if not ShouldProbeDevice(deviceName) then
       continue;
 
+    { What the driver says the device is: a mixer with eight inputs reports ten
+      channels here. Without asking, SDL fills in two for us and the other
+      eight microphones never arrive. Fields the driver does not know stay
+      zero, and so does channels, which leaves SDL its own default. }
+    FillChar(preferred, SizeOf(preferred), 0);
+    if (SDL_GetAudioDeviceSpec(i, 1, @preferred) <> 0) then
+      preferred.channels := 0;
+
     FillChar(spec, SizeOf(spec), 0);
     with spec do
     begin
       freq := 44100;
       format := AUDIO_S16SYS;
-      channels := 0; // override with SDL_AUDIO_CHANNELS
+      channels := preferred.channels; // 0: override with SDL_AUDIO_CHANNELS
       samples := 0;
     end;
 
     dev := SDL_OpenAudioDevice(name, 1, @spec, @spec, SDL_AUDIO_ALLOW_FREQUENCY_CHANGE or SDL_AUDIO_ALLOW_CHANNELS_CHANGE);
+    if (dev < 1) and (spec.channels <> 0) then
+    begin
+      // the driver named a channel count it will not actually open: rather
+      // have the device with two channels than not have it at all
+      spec.channels := 0;
+      dev := SDL_OpenAudioDevice(name, 1, @spec, @spec, SDL_AUDIO_ALLOW_FREQUENCY_CHANGE or SDL_AUDIO_ALLOW_CHANNELS_CHANGE);
+    end;
     if dev < 1 then
       continue;
 
