@@ -144,13 +144,13 @@ const
   MaxClients = 16;
   // long edge of the cover thumbnails served to the phones
   CoverThumbSize = 256;
+  // file types looked for next to a song txt
+  AudioKinds = '.mp3 .ogg .m4a .opus .wav .flac .aac .wma ';
+  VideoKinds = '.mp4 .webm .mkv .avi .mov .m4v .mpg .mpeg .ogv .wmv .flv .divx ';
 
 {$IFDEF DARWIN}
 const
   // <sys/socket.h>, not exported by every FPC version
-  AudioKinds = '.mp3 .ogg .m4a .opus .wav .flac .aac .wma ';
-  VideoKinds = '.mp4 .webm .mkv .avi .mov .m4v .mpg .mpeg .ogv .wmv .flv .divx ';
-
   USDX_SO_NOSIGPIPE = $1022;
 {$ENDIF}
 
