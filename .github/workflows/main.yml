@@ -94,7 +94,7 @@ jobs:
 
   build_mac:
     name: Build for MacOS (Apple Silicon)
-    runs-on: macos-latest
+    runs-on: macos-15
     env:
       SDL2_VERSION: 2.32.10
       SDL2_SHA: 5f5993c530f084535c65a6879e9b26ad441169b3e25d789d83287040a9ca5165
@@ -117,7 +117,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ${{github.workspace}}/projectm
-          key: projectm-macos-latest-${{env.PROJECTM_VERSION}}
+          key: projectm-macos-15-${{env.PROJECTM_VERSION}}
       - name: Build ProjectM
         if: steps.cache-projectm.outputs.cache-hit != 'true'
         run: |

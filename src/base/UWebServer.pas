@@ -914,7 +914,11 @@ var
   Chunk:   array[0..4095] of byte;
   Res:     integer;
   Target:  RawByteString;
+{$IFDEF MSWINDOWS}
+  TimeoutMs: longint;
+{$ELSE}
   Timeout: TTimeVal;
+{$ENDIF}
 begin
   Result := false;
   Answer := '';
@@ -948,10 +952,16 @@ begin
     Exit;
 
   try
-    Timeout.tv_sec  := 5;
-    Timeout.tv_usec := 0;
-    fpSetSockOpt(Sock, SOL_SOCKET, SO_RCVTIMEO, @Timeout, SizeOf(Timeout));
-    fpSetSockOpt(Sock, SOL_SOCKET, SO_SNDTIMEO, @Timeout, SizeOf(Timeout));
+    {$IFDEF MSWINDOWS}
+      TimeoutMs := 5000;
+      fpSetSockOpt(Sock, SOL_SOCKET, USDX_SO_RCVTIMEO, @TimeoutMs, SizeOf(TimeoutMs));
+      fpSetSockOpt(Sock, SOL_SOCKET, USDX_SO_SNDTIMEO, @TimeoutMs, SizeOf(TimeoutMs));
+    {$ELSE}
+      Timeout.tv_sec  := 5;
+      Timeout.tv_usec := 0;
+      fpSetSockOpt(Sock, SOL_SOCKET, SO_RCVTIMEO, @Timeout, SizeOf(Timeout));
+      fpSetSockOpt(Sock, SOL_SOCKET, SO_SNDTIMEO, @Timeout, SizeOf(Timeout));
+    {$ENDIF}
 
     FillChar(Addr, SizeOf(Addr), 0);
     Addr.sin_family := AF_INET;
